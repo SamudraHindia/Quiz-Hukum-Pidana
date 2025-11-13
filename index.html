@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Kuis — Hukum Pidana (50 soal)</title>
+<style>
+  :root{--bg1:#4a00e0;--bg2:#8e2de2}
+  *{box-sizing:border-box}
+  body{
+    font-family:Inter, system-ui, -apple-system, "Poppins", sans-serif;
+    margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(135deg,var(--bg1),var(--bg2));color:#fff;padding:24px;
+  }
+  .card{width:100%;max-width:900px;background:rgba(255,255,255,0.06);border-radius:16px;
+    padding:22px;box-shadow:0 8px 30px rgba(0,0,0,0.35);backdrop-filter: blur(6px);}
+  h1{margin:0 0 10px;font-size:1.4rem}
+  p.lead{opacity:.9;margin:0 0 18px}
+  .menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-bottom:18px}
+  .btn{background:rgba(255,255,255,0.12);border:0;padding:12px;border-radius:10px;color:#fff;font-weight:600;cursor:pointer;transition:transform .12s,background .12s;}
+  .btn:hover{transform:translateY(-3px);background:rgba(255,255,255,0.18)}
+  .hidden{display:none}
+  .question-area{margin-top:6px}
+  .qmeta{font-size:.9rem;opacity:.85;margin-bottom:8px}
+  .question{font-size:1.15rem;margin:8px 0 18px}
+  .options{display:grid;gap:10px;grid-template-columns:1fr}
+  .opt-btn{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.08);padding:12px;border-radius:10px;text-align:left;cursor:pointer;font-size:1rem;color:#fff;}
+  .opt-btn:hover{background:rgba(255,255,255,0.09)}
+  .opt-btn[disabled]{opacity:.8;cursor:default}
+  .explain{margin-top:12px;background:rgba(0,0,0,0.25);padding:12px;border-radius:8px;font-size:.95rem}
+  .controls{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+  .primary{background:#fff;color:var(--bg1);border:0;padding:10px 14px;border-radius:8px;font-weight:700;cursor:pointer}
+  .ghost{background:transparent;border:1px solid rgba(255,255,255,0.12);padding:10px 14px;border-radius:8px;color:#fff;cursor:pointer}
+  .score{font-size:1.05rem;margin-top:10px}
+  .foot{margin-top:16px;font-size:.85rem;opacity:.9}
+  @media (max-width:520px){.question{font-size:1rem}}
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>Kuis Hukum Pidana By Ariq(CODER), Jiro(Materi), Dan Hilman(Materi)</h1>
+    <p class="lead">Pilih kategori lalu mulai kuis. Soal: <strong>50 acak</strong> (Modul 1–12). Setelah pilih jawaban, klik <em>Lanjut</em> untuk melihat <strong>💡 Rasionalisasi</strong>.</p>
+
+    <!-- Menu Awal -->
+    <div id="menu" class="menu">
+      <button class="btn" onclick="startCategory('hukumPidana')">📘 Hukum Pidana (50 soal acak)</button>
+    </div>
+
+    <!-- Quiz Area -->
+    <div id="quizArea" class="hidden">
+      <div class="qmeta" id="progress">Soal 1 / 50</div>
+      <div class="question-area">
+        <div class="question" id="questionText">Question text</div>
+        <div class="options" id="options"></div>
+        <div id="explanation" class="explain hidden"></div>
+      </div>
+
+      <div class="controls">
+        <button class="ghost" id="prevBtn" onclick="prevQuestion()" style="display:none">Sebelumnya</button>
+        <button class="primary" id="nextBtn" onclick="nextQuestion()" disabled>Lanjut</button>
+      </div>
+    </div>
+
+    <!-- Result -->
+    <div id="resultArea" class="hidden">
+      <div class="score" id="scoreText"></div>
+      <div id="detailList"></div>
+      <div style="margin-top:12px">
+        <button class="primary" onclick="goHome()">Kembali ke Menu Utama</button>
+      </div>
+    </div>
+
+    <div class="foot">Sumber: kumpulan bank soal modul 1–12 (file yang kamu upload). Soal diacak tiap mulai.</div>
+  </div>
+
+<script>
+/* ============== DATA KUIS: 50 soal acak (Modul 1–12) ==============
+   Setiap item: { question, options: [...], answer, explanation }
+   (Soal & rasionalisasi dirangkum dari file soal yang diupload)
+*/
+const quizzes = {
+  hukumPidana: [
+    { question: "Menurut Simon, Hukum Acara Pidana (hukum pidana formal) pada intinya mengatur tentang…",
+      options: [
+        "Bagaimana negara melalui alat-alat kekuasaannya melaksanakan haknya untuk menghukum dan menjatuhkan hukuman.",
+        "Peraturan yang mempelajari dugaan pelanggaran undang-undang pidana.",
+        "Bagaimana hukum pidana abstrak harus diberlakukan nyata.",
+        "Rangkaian aturan cara mengajukan perkara ke pengadilan."
+      ],
+      answer: "Bagaimana negara melalui alat-alat kekuasaannya melaksanakan haknya untuk menghukum dan menjatuhkan hukuman.",
+      explanation: "Definisi Simon (Modul 1): hukum pidana formal mengatur bagaimana negara melalui organ-organnya melaksanakan haknya untuk menghukum."
+    },
+    { question: "Berdasarkan Pedoman Pelaksanaan KUHAP, tujuan Hukum Acara Pidana mencakup mencari kebenaran materiil, menentukan pelaku berdasarkan alat bukti sah, dan menggariskan pemeriksaan & putusan pengadilan. Pernyataan mana yang benar?",
+      options: ["Jika (1) dan (2) benar","Jika (1) dan (3) benar","Jika (2) dan (3) benar","Jika (1), (2), dan (3) benar"],
+      answer: "Jika (1), (2), dan (3) benar",
+      explanation: "Ketiga tujuan tersebut disebutkan secara eksplisit sebagai tujuan Hukum Acara Pidana (Modul 1)."
+    },
+    { question: "Bagaimana KUHAP mengubah sistem pemeriksaan dibanding HIR?",
+      options: [
+        "Tetap menempatkan terdakwa sebagai objek, dengan pengawasan horizontal via praperadilan.",
+        "Memberi perhatian pada pembinaan petugas dan menempatkan tersangka sebagai subjek yang dilindungi praduga tak bersalah.",
+        "Mengganti pengawasan vertikal HIR menjadi horizontal murni.",
+        "Mengutamakan fungsionalisasi pejabat sedangkan HIR mengutamakan HAM."
+      ],
+      answer: "Memberi perhatian pada pembinaan petugas dan menempatkan tersangka sebagai subjek yang dilindungi praduga tak bersalah.",
+      explanation: "Modul 1 menegaskan KUHAP menekankan perlindungan hak tersangka dan pembinaan sikap petugas."
+    },
+    { question: "Pakar yang menyatakan hukum pidana formal adalah aturan untuk memberlakukan hukum pidana abstrak secara nyata adalah…",
+      options: ["Satochid Kertanegara","Van Bemmelen","Van Hattum","Wiryono Prodjodikoro"],
+      answer: "Van Hattum",
+      explanation: "Definisi itu diatribusikan kepada Van Hattum (Modul 1)."
+    },
+    { question: "Menurut Pasal 1 angka 19 KUHAP, seseorang yang ditangkap saat sedang melakukan tindak pidana atau segera setelahnya adalah…",
+      options: ["Laporan tindak pidana","Pengaduan tindak pidana","Tertangkap tangan","Bukti permulaan yang cukup"],
+      answer: "Tertangkap tangan",
+      explanation: "Tertangkap tangan: tertangkap saat melakukan tindak pidana atau segera setelahnya (Modul 1)."
+    },
+    { question: "Asas praduga tidak bersalah memberi hak antara lain: segera diperiksa, diberitahu tuduhan, dan memberi keterangan bebas. Mana yang benar?",
+      options: ["(1) dan (2)","(1) dan (3)","(2) dan (3)","(1),(2), dan (3)"],
+      answer: "(1),(2), dan (3)",
+      explanation: "Modul 1 menjabarkan hak-hak tersangka sebagai perwujudan praduga tidak bersalah."
+    },
+    { question: "Menurut M. Yahya Harahap, pengertian penyidikan adalah tindak lanjut penyelidikan guna…",
+      options: ["Menemukan tersangka","Membuat terang peristiwa yang patut diduga tindak pidana","Menentukan dapat atau tidaknya penyidikan","Memeriksa permulaan oleh pejabat"],
+      answer: "Membuat terang peristiwa yang patut diduga tindak pidana",
+      explanation: "Harahap menekankan aspek 'membuat terang' sebagai inti penyidikan (Modul 2)."
+    },
+    { question: "Wewenang penyelidik menurut Pasal 5 ayat (1) KUHAP meliputi menerima laporan, mengadakan tindakan lain menurut hukum, dan memeriksa tanda pengenal. Pernyataan mana benar?",
+      options: ["(1) dan (2)","(1) dan (3)","(2) dan (3)","(1),(2), dan (3)"],
+      answer: "(1),(2), dan (3)",
+      explanation: "Ketiga poin termasuk wewenang penyelidik (Modul 2)."
+    },
+    { question: "Penahanan awal oleh penyidik 20 hari; perpanjangan oleh Penuntut Umum paling lama…",
+      options: ["20 hari","30 hari","40 hari","60 hari"],
+      answer: "40 hari",
+      explanation: "Penahanan awal 20 hari; perpanjangan oleh JPU paling lama 40 hari (Modul 2)."
+    },
+    { question: "Jenis benda yang dapat disita menurut Pasal 39 KUHAP meliputi hasil tindak pidana, benda yang menghalangi penyidikan, dan benda lain terkait tindak pidana. Pernyataan mana benar?",
+      options: ["(1) dan (2)","(1) dan (3)","(2) dan (3)","(1),(2), dan (3)"],
+      answer: "(1),(2), dan (3)",
+      explanation: "Pasal 39 menyebut jenis-jenis benda yang dapat disita (Modul 2)."
+    },
+    { question: "Pembetulan/pengembalian berkas yang diberi petunjuk oleh JPU harus dilengkapi dalam tenggat… menurut Pasal 138 KUHAP?",
+      options: ["7 hari","14 hari","30 hari","Tidak ditentukan"],
+      answer: "14 hari",
+      explanation: "Penyidik wajib melengkapi berkas dalam waktu 14 hari (Modul 3)."
+    },
+    { question: "Formulasi dakwaan yang memuat 'atau' (mis. Pasal 340 atau 338) disebut…",
+      options: ["Tunggal","Kumulatif","Alternatif","Subsidair"],
+      answer: "Alternatif",
+      explanation: "Dakwaan alternatif: tuntutan salah satu dari beberapa delik yang didakwakan (Modul 3)."
+    },
+    { question: "Surat dakwaan harus memenuhi syarat materiil menurut Pasal 143 ayat (2), yang termasuk adalah…",
+      options: ["Nama & data tersangka","Uraian tindak pidana secara cermat","Alamat orang tua tersangka","Mengutip putusan sebelumnya"],
+      answer: "Uraian tindak pidana secara cermat",
+      explanation: "Syarat materiil meliputi uraian cermat mengenai tindak pidana serta waktu & tempat (Modul 3)."
+    },
+    { question: "Praperadilan di Pengadilan Negeri berwenang memeriksa…",
+      options: ["Kasasi","Sah/tidaknya penangkapan/penahanan dan upaya paksa lain","Perkara perdata umum","Administrasi Kejaksaan"],
+      answer: "Sah/tidaknya penangkapan/penahanan dan upaya paksa lain",
+      explanation: "Praperadilan berfungsi menguji keabsahan tindakan aparat (Modul 4)."
+    },
+    { question: "Salah satu kelebihan praperadilan menurut Adnan Buyung Nasution adalah…",
+      options: ["Mempercepat penahanan","Menjamin hak tersangka melawan perampasan kemerdekaan sewenang-wenang","Menghapus proses banding","Meningkatkan kewenangan polisi"],
+      answer: "Menjamin hak tersangka melawan perampasan kemerdekaan sewenang-wenang",
+      explanation: "Adnan Buyung menilai praperadilan meningkatkan transparansi & akuntabilitas publik (Modul 4)."
+    },
+    { question: "Jika putusan praperadilan menyatakan penghentian penyidikan tidak sah, konsekuensinya…",
+      options: ["Penyidik dibebastugaskan","Penyidikan/penuntutan wajib dilanjutkan","Tersangka otomatis dibebaskan","Berkas diserahkan ke MA"],
+      answer: "Penyidikan/penuntutan wajib dilanjutkan",
+      explanation: "Putusan praperadilan yang menyatakan penghentian tidak sah mengharuskan proses dilanjutkan (Modul 4)."
+    },
+    { question: "Acara Pemeriksaan Tindak Pidana Ringan (Tipiring) menurut Pasal 205 diatur untuk perkara ancaman pidana maksimal…",
+      options: ["3 bulan","6 bulan","1 tahun","2 tahun"],
+      answer: "3 bulan",
+      explanation: "Tipiring diperuntukkan perkara dengan ancaman paling lama 3 bulan (Modul 5)."
+    },
+    { question: "Dalam Tipiring, saksi diwajibkan mengucapkan sumpah/janji…",
+      options: ["Selalu","Tidak, kecuali hakim menganggap perlu","Tidak boleh sama sekali","Hanya saksi ahli"],
+      answer: "Tidak, kecuali hakim menganggap perlu",
+      explanation: "Pasal 208: saksi Tipiring tidak mengucapkan sumpah kecuali jika hakim memutus perlu (Modul 5)."
+    },
+    { question: "Acara Pemeriksaan Singkat (Pasal 203) dicirikan oleh…",
+      options: ["Dakwaan lisan oleh JPU dicatat panitera","Larangan saksi hadir","Putusan selalu dapat banding","Dilaksanakan di luar pengadilan"],
+      answer: "Dakwaan lisan oleh JPU dicatat panitera",
+      explanation: "Ciri acara singkat: dakwaan disampaikan lisan dan dicatat panitera (Modul 5)."
+    },
+    { question: "Menurut Nederburgh, pemeriksaan di sidang hanya boleh memutus peristiwa yang…",
+      options: ["Terungkap di luar dakwaan","Terletak dalam batas-batas surat dakwaan","Sesuai keinginan hakim","Berdasarkan laporan media"],
+      answer: "Terletak dalam batas-batas surat dakwaan",
+      explanation: "Nederburgh menegaskan putusan hakim hanya boleh mengenai peristiwa dalam batas dakwaan (Modul 3)."
+    },
+    { question: "Pengertian 'verstek' dalam putusan adalah…",
+      options: ["Keberatan terdakwa terhadap putusan","Putusan di luar hadirnya terdakwa","Proses penghapusan pidana","Perkara pidana ringan"],
+      answer: "Putusan di luar hadirnya terdakwa",
+      explanation: "Verstek-vonnis adalah putusan di mana terdakwa tidak hadir (Modul 5/9)."
+    },
+    { question: "Perbedaan mendasar praperadilan dengan habeas corpus menurut Loebby Loqman adalah…",
+      options: ["Praperadilan diajukan oleh polisi","Hakim praperadilan memeriksa sebelum sidang biasa dan wewenangnya terbatas","Habeas corpus tidak ada di negara lain","Praperadilan lebih otoriter"],
+      answer: "Hakim praperadilan memeriksa sebelum sidang biasa and wewenangnya terbatas",
+      explanation: "Loebby Loqman membedakan praperadilan (uji keabsahan upaya paksa) dengan habeas corpus (ruang lingkup berbeda) (Modul 4)."
+    },
+    { question: "Kapan hakim praperadilan harus menjatuhkan putusan paling lambat menurut Pasal 82 KUHAP?",
+      options: ["3 hari setelah permintaan","7 hari setelah sidang dimulai","14 hari setelah sidang dimulai","30 hari"],
+      answer: "7 hari setelah sidang dimulai",
+      explanation: "Putusan praperadilan harus dijatuhkan paling lambat 7 hari setelah sidang dimulai (Modul 4)."
+    },
+    { question: "Dalam prapenuntutan, koordinasi fungsional antara penyidik dan penuntut umum mencakup pemberitahuan dimulainya penyidikan, perpanjangan penahanan, dan penyerahan berkas perkara. Pernyataan mana benar?",
+      options: ["(1) dan (2)","(1) dan (3)","(2) dan (3)","(1),(2), dan (3)"],
+      answer: "(1),(2), dan (3)",
+      explanation: "Ketiga poin termasuk lingkup koordinasi fungsional (Modul 3)."
+    },
+    { question: "Syarat materiil surat dakwaan menurut Pasal 143 ayat (2) meliputi uraian tindak pidana dan menyebutkan waktu-tempat. Pernyataan mana benar?",
+      options: ["(1) dan (2)","(1) dan (3)","(2) dan (3)","(1),(2),(3)"],
+      answer: "(2) dan (3)",
+      explanation: "Nama dsb adalah syarat formil; uraian & waktu-tempat adalah syarat materiil (Modul 3)."
+    },
+    { question: "Menurut Pasal 21 KUHAP, alasan penahanan dapat mencakup: melarikan diri, merusak/menyembunyikan barang bukti, atau mengulangi tindak pidana. Mana yang benar?",
+      options: ["(1) dan (2)","(1) dan (3)","(2) dan (3)","(1),(2), dan (3)"],
+      answer: "(1),(2), dan (3)",
+      explanation: "Ketiga alasan tersebut tercantum sebagai alasan penahanan (Modul 2)."
+    },
+    { question: "Benda mudah rusak yang disita (mis. bahan makanan) dapat ditangani dengan cara…",
+      options: ["Dimusnahkan tanpa alasan","Dilelang sesuai prosedur dengan berita acara","Dikembalikan tanpa catatan","Dimusnahkan dan disimpan"],
+      answer: "Dilelang sesuai prosedur dengan berita acara",
+      explanation: "Jika benda mudah rusak, dapat dilelang sesuai ketentuan dengan pencatatan (Modul 2)."
+    },
+    { question: "Asas keterbukaan di pengadilan menyatakan sidang terbuka untuk umum kecuali perkara…",
+      options: ["Perkara perdata biasa","Perkara kesusilaan dan terdakwa anak-anak","Perkara ekonomi","Perkara administratif"],
+      answer: "Perkara kesusilaan dan terdakwa anak-anak",
+      explanation: "Sidang terbuka kecuali pengecualian seperti kesusilaan dan perkara anak (Modul 1)."
+    },
+    { question: "Asas oportunitas dalam sejarah Hindia Belanda yang memberi jaksa wewenang tidak menuntut demi kepentingan masyarakat dikemukakan oleh…",
+      options: ["R. Supomo","Andi Hamzah","Mark Constanzo","Oemar Seno Aji"],
+      answer: "R. Supomo",
+      explanation: "Pendapat ini diatribusikan kepada R. Supomo (Modul 1)."
+    },
+    { question: "Dalam sistem concursus idealis (absorbsi), jika satu perbuatan memenuhi dua pasal dan salah satu ancamannya lebih berat, yang diambil adalah…",
+      options: ["Yang lebih ringan","Yang lebih berat","Rata-rata hukuman","Tidak dihukum"],
+      answer: "Yang lebih berat",
+      explanation: "Pada concursus idealis dipilih hukuman yang terberat sesuai doktrin (Soal kumpulan UAS)."
+    },
+    { question: "Dalam penyertaan tindak pidana, bentuk 'doen plegen' berarti…",
+      options: ["Orang yang menyuruh melakukan perbuatan","Pelaku utama yang melaksanakan sendiri","Perserta pasif","Penghasut saja"],
+      answer: "Orang yang menyuruh melakukan perbuatan",
+      explanation: "Doen plegen adalah orang yang memerintahkan sehingga pelaku seolah tidak punya pilihan (kumpulan soal pidana)."
+    },
+    { question: "Percobaan (poging) menurut Rammelink digolongkan sebagai…",
+      options: ["Perbuatan lengkap","Upaya mencapai tujuan tanpa berhasil","Tindakan administratif","Tidak dianggap tindak pidana"],
+      answer: "Upaya mencapai tujuan tanpa berhasil",
+      explanation: "Rammelink menjelaskan percobaan sebagai upaya yang belum berhasil mewujudkan tujuan pidana (kumpulan soal)."
+    },
+    { question: "Putusan Tipiring berupa denda bersifat…",
+      options: ["Dapat banding","Tingkat pertama dan terakhir (umumnya tidak dapat banding)","Selalu bisa kasasi","Harus diajukan verzet"],
+      answer: "Tingkat pertama dan terakhir (umumnya tidak dapat banding)",
+      explanation: "Putusan Tipiring biasanya final kecuali perampasan kemerdekaan (Modul 5)."
+    },
+    { question: "Menurut Pasal 213-214 KUHAP, kekhususan pemeriksaan pelanggaran lalu lintas antara lain: terdakwa dapat menunjuk kuasa dengan surat dan putusan dapat dijatuhkan verstek. Pernyataan mana benar?",
+      options: ["(1) saja","(2) saja","(1) dan (2)","Tidak satupun"],
+      answer: "(1) dan (2)",
+      explanation: "Kedua kekhususan tersebut diatur dalam Pasal 213-214 KUHAP (Modul 5)."
+    },
+    { question: "Dalam perdata pidana, 'verzet' adalah…",
+      options: ["Banding biasa","Perlawanan terhadap putusan verstek","Kasasi","PK"],
+      answer: "Perlawanan terhadap putusan verstek",
+      explanation: "Verzet adalah upaya bagi tergugat yang diputus verstek untuk mengajukan perlawanan (Modul 9)."
+    },
+    { question: "Batas waktu banding menurut umumnya tercantum adalah…",
+      options: ["7 hari","14 hari","30 hari","90 hari"],
+      answer: "14 hari",
+      explanation: "Tenggat banding umumnya 14 hari sejak putusan diberitahukan (Modul 9)."
+    },
+    { question: "Pengakuan tergugat yang disertai keterangan 'sudah dibayar lunas' termasuk pengakuan…",
+      options: ["Murni","Berkualifikasi","Berklausul","Tertulis saja"],
+      answer: "Berklausul",
+      explanation: "Pengakuan berklausul memuat keterangan pembebasan seperti 'sudah dibayar lunas' (Modul 9)."
+    },
+    { question: "Ne bis in idem sebagai alasan gugur kewenangan jaksa melakukan penuntutan berarti…",
+      options: ["Perkara tidak boleh dituntut dua kali atas hal sama","Jaksa boleh menuntut berkali-kali","Merupakan alasan membebaskan terdakwa","Berlaku hanya di pidana ringan"],
+      answer: "Perkara tidak boleh dituntut dua kali atas hal sama",
+      explanation: "Ne bis in idem mencegah penuntutan ulang atas perkara yang sama (kumpulan soal pidana)."
+    },
+    { question: "Pengurangan pelaksanaan pidana tanpa menghilangkan keputusan hakim disebut…",
+      options: ["Remisi","Amnesti","Grasi","Abolisi"],
+      answer: "Grasi",
+      explanation: "Grasi menghapus atau meringankan pelaksanaan pidana tanpa mengganti putusan hakim (kumpulan soal)."
+    },
+    { question: "Tenggang waktu daluwarsa alasan penghapusan pelaksanaan pidana untuk pelanggaran adalah… tahun (menurut soal kumpulan)?",
+      options: ["2","3","4","5"],
+      answer: "5",
+      explanation: "Tenggat daluwarsa untuk jenis pelanggaran disebut 5 tahun dalam soal UAS."
+    },
+    { question: "Objek ilmu hukum pidana meliputi…",
+      options: ["Aturan hukum pidana yang berlaku di suatu negara","Peraturan adat semata","Hanya teori filosofis","Hukum internasional"],
+      answer: "Aturan hukum pidana yang berlaku di suatu negara",
+      explanation: "Objek hukum pidana adalah aturan-aturan pidana yang berlaku di suatu negara (kumpulan soal)."
+    },
+    { question: "Dalam delik ikut serta (deelneming), pasal-pasal yang mengaturnya di KUHP antara lain…",
+      options: ["Pasal 1-5","Pasal 56-60","Pasal 100-110","Tidak diatur"],
+      answer: "Pasal 56-60",
+      explanation: "Deelneming (penyertaan) diatur pada Pasal 56, 57, dan 60 KUHP (kumpulan soal)."
+    },
+    { question: "Alasan-alasan yang memungkinkan orang tidak dipidana meskipun perbuatannya memenuhi rumusan delik adalah…",
+      options: ["Pembenaran penjatuhan pidana","Perumusan dakwaan","Penghapus pidana","Pelaksanaan asas deponeering"],
+      answer: "Penghapus pidana",
+      explanation: "Penghapus pidana adalah kondisi yang melenyapkan pidana meski rumusan delik terpenuhi (kumpulan soal)."
+    },
+    { question: "Asas legalitas pidana (nullum crimen sine lege) menurut penafsiran menyatakan…",
+      options: ["Tidak ada pidana tanpa undang-undang","Tidak ada hukuman tanpa hakim","Hukum kebiasaan lebih tinggi","Hukum agama selalu berlaku"],
+      answer: "Tidak ada pidana tanpa undang-undang",
+      explanation: "Asas legalitas: tidak ada tindak pidana tanpa ketentuan undang-undang yang jelas (kumpulan soal)."
+    },
+    { question: "Fungsi hukum pidana secara garis besar termasuk…",
+      options: ["Mengatur hubungan sosial","Melindungi individu dari kesewenang-wenangan negara","Menciptakan efek jera","Semua benar"],
+      answer: "Semua benar",
+      explanation: "Hukum pidana berfungsi mengatur masyarakat, melindungi individu, dan mencegah pelanggaran (kumpulan soal)."
+    },
+    { question: "Pada concursus idealis, jika dua delik bersumber dari satu perbuatan, maka hukuman yang dipilih adalah…",
+      options: ["Yang teringan","Yang terberat","Gabungan keduanya","Tidak dihukum"],
+      answer: "Yang terberat",
+      explanation: "Concursus idealis memilih ancaman hukuman terberat atas perbuatan yang memenuhi beberapa rumusan delik (kumpulan soal)."
+    },
+    { question: "Dalam percobaan tertunda, unsur penting adalah…",
+      options: ["Percobaan terhenti sebelum mencapai tujuan","Niat selalu bukan unsur","Tidak ada unsur kesengajaan","Perbuatan dianggap selesai"],
+      answer: "Percobaan terhenti sebelum mencapai tujuan",
+      explanation: "Percobaan tertunda adalah perbuatan yang belum selesai karena terhenti (kumpulan soal)."
+    }
+  ]
+};
+
+/* ============== KODE KUIS: perilaku ============== */
+let pool = [];
+let currentIndex = 0;
+let score = 0;
+let userAnswers = [];
+
+function startCategory(cat){
+  const arr = quizzes[cat];
+  if(!arr || arr.length === 0) return alert("Kategori belum tersedia.");
+  // Shuffle bank and pick 50 (if bank <50, replicate randomized)
+  let source = shuffleArray(arr.slice());
+  if(source.length >= 50){
+    pool = source.slice(0,50);
+  } else {
+    pool = [];
+    while(pool.length < 50){
+      pool = pool.concat(shuffleArray(arr.slice()));
+    }
+    pool = pool.slice(0,50);
+  }
+  // shuffle options per question
+  pool.forEach(q=> q._shuffledOptions = shuffleArray(q.options.slice()));
+  currentIndex = 0; score = 0; userAnswers = [];
+  document.getElementById('menu').classList.add('hidden');
+  document.getElementById('resultArea').classList.add('hidden');
+  document.getElementById('quizArea').classList.remove('hidden');
+  renderQuestion();
+}
+
+function renderQuestion(){
+  const q = pool[currentIndex];
+  document.getElementById('progress').textContent = `Soal ${currentIndex+1} / ${pool.length}`;
+  document.getElementById('questionText').textContent = q.question;
+  const optionsEl = document.getElementById('options'); optionsEl.innerHTML = '';
+  q._shuffledOptions.forEach(opt=>{
+    const b = document.createElement('button');
+    b.className = 'opt-btn';
+    b.textContent = opt;
+    b.onclick = () => selectOption(b,opt);
+    optionsEl.appendChild(b);
+  });
+  document.getElementById('explanation').classList.add('hidden');
+  document.getElementById('explanation').textContent = '';
+  document.getElementById('nextBtn').disabled = true;
+  document.getElementById('prevBtn').style.display = currentIndex>0 ? 'inline-block' : 'none';
+}
+
+function selectOption(buttonEl, selectedText){
+  Array.from(document.getElementById('options').children).forEach(btn=>btn.disabled=true);
+  const q = pool[currentIndex];
+  const correct = q.answer;
+  if(selectedText === correct){
+    buttonEl.style.background = 'rgba(0,200,80,0.16)'; score++;
+  } else {
+    buttonEl.style.background = 'rgba(200,0,50,0.14)';
+    Array.from(document.getElementById('options').children).forEach(btn=>{
+      if(btn.textContent === correct) btn.style.outline = '2px solid rgba(0,200,80,0.22)';
+    });
+  }
+  const expl = document.getElementById('explanation');
+  expl.innerHTML = `<strong>💡 Rasionalisasi:</strong> ${q.explanation || '—'}`;
+  expl.classList.remove('hidden');
+  document.getElementById('nextBtn').disabled = false;
+  userAnswers[currentIndex] = { qIndex: currentIndex, question: q.question, selected: selectedText, correct, isCorrect: selectedText===correct, explanation: q.explanation };
+}
+
+function nextQuestion(){
+  if(currentIndex < pool.length - 1){
+    currentIndex++; renderQuestion();
+  } else { showResult(); }
+}
+
+function prevQuestion(){
+  if(currentIndex>0){
+    currentIndex--; renderQuestion();
+    const ua = userAnswers[currentIndex];
+    if(ua){
+      Array.from(document.getElementById('options').children).forEach(btn=>{
+        btn.disabled = true;
+        if(btn.textContent === ua.selected) btn.style.background = ua.isCorrect ? 'rgba(0,200,80,0.16)' : 'rgba(200,0,50,0.14)';
+        if(btn.textContent === ua.correct) btn.style.outline = '2px solid rgba(0,200,80,0.22)';
+      });
+      document.getElementById('explanation').innerHTML = `<strong>💡 Rasionalisasi:</strong> ${ua.explanation || '—'}`;
+      document.getElementById('explanation').classList.remove('hidden');
+      document.getElementById('nextBtn').disabled = false;
+    }
+  }
+}
+
+function showResult(){
+  document.getElementById('quizArea').classList.add('hidden');
+  document.getElementById('resultArea').classList.remove('hidden');
+  const scoreText = document.getElementById('scoreText');
+  scoreText.innerHTML = `Nilai kamu: <strong>${score}</strong> dari ${pool.length} &nbsp; | &nbsp; Benar: <strong>${score}</strong> | Salah: <strong>${pool.length - score}</strong>`;
+  const detail = document.getElementById('detailList'); detail.innerHTML = '';
+  const list = document.createElement('ol'); list.style.paddingLeft='18px';
+  pool.forEach((q,i)=>{
+    const item = document.createElement('li'); item.style.margin='10px 0';
+    const ua = userAnswers[i];
+    const chosen = ua ? ua.selected : '<em>Belum dijawab</em>';
+    const ok = ua && ua.isCorrect ? '✅' : '❌';
+    item.innerHTML = `<div style="font-weight:600">${q.question}</div>
+      <div style="margin-top:6px">Jawaban kamu: <strong>${escapeHTML(chosen)}</strong> ${ua? ok : ''}</div>
+      <div>Jawaban benar: <strong>${escapeHTML(q.answer)}</strong></div>
+      <div style="margin-top:6px;font-size:.95rem;background:rgba(255,255,255,0.03);padding:8px;border-radius:6px">Rasionalisasi: ${escapeHTML(q.explanation || '—')}</div>`;
+    list.appendChild(item);
+  });
+  detail.appendChild(list);
+}
+
+function goHome(){
+  document.getElementById('menu').classList.remove('hidden');
+  document.getElementById('resultArea').classList.add('hidden');
+  document.getElementById('options').innerHTML=''; document.getElementById('explanation').textContent=''; document.getElementById('explanation').classList.add('hidden');
+}
+
+/* helpers */
+function shuffleArray(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];} return a; }
+function escapeHTML(s){ if(!s) return ''; return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]); }
+
+document.addEventListener('keydown',(e)=>{ if(e.key==='Enter'){ const nb=document.getElementById('nextBtn'); if(nb && !nb.disabled && !document.getElementById('quizArea').classList.contains('hidden')) nextQuestion(); }});
+</script>
+</body>
+</html>
